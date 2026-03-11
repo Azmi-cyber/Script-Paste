@@ -7,6 +7,7 @@ import { Script } from '@/data/scripts';
 export default function Home() {
   const [scripts, setScripts] = useState<Script[]>([]);
   const [loading, setLoading] = useState(true);
+  const [searchQuery, setSearchQuery] = useState('');
 
   useEffect(() => {
     fetchScripts();
@@ -23,6 +24,10 @@ export default function Home() {
       setLoading(false);
     }
   };
+
+  const filteredScripts = scripts.filter(script =>
+    script.name.toLowerCase().includes(searchQuery.toLowerCase())
+  );
 
   return (
     <div className="min-h-screen">
@@ -73,26 +78,40 @@ export default function Home() {
         <div className="max-w-7xl mx-auto">
           <div className="flex items-center justify-between mb-8">
             <h2 className="text-2xl font-bold text-white">Available Scripts</h2>
-            <span className="text-zinc-500 text-sm">{scripts.length} scripts</span>
+            <div className="flex items-center gap-4">
+              <span className="text-zinc-500 text-sm">{filteredScripts.length} scripts</span>
+              <div className="relative">
+                <svg xmlns="http://www.w3.org/2000/svg" className="w-5 h-5 text-zinc-500 absolute left-3 top-1/2 -translate-y-1/2" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                </svg>
+                <input
+                  type="text"
+                  placeholder="Search scripts..."
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  className="input-field pl-10 w-64"
+                />
+              </div>
+            </div>
           </div>
 
           {loading ? (
             <div className="flex items-center justify-center py-20">
               <div className="loading-spinner"></div>
             </div>
-          ) : scripts.length === 0 ? (
+          ) : filteredScripts.length === 0 ? (
             <div className="text-center py-20">
               <div className="w-20 h-20 mx-auto mb-4 rounded-full bg-zinc-800 flex items-center justify-center">
                 <svg xmlns="http://www.w3.org/2000/svg" className="w-10 h-10 text-zinc-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
-                  <path strokeLinecap="round" strokeLinejoin="round" d="M20 13V6a2 2 0 00-2-2H6a2 2 0 00-2 2v7m16 0v5a2 2 0 01-2 2H6a2 2 0 01-2-2v-5m16 0h-2.586a1 1 0 00-.707.293l-2.414 2.414a1 1 0 01-.707.293h-3.172a1 1 0 01-.707-.293l-2.414-2.414A1 1 0 006.586 13H4" />
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
                 </svg>
               </div>
-              <h3 className="text-xl font-semibold text-zinc-400 mb-2">No scripts yet</h3>
-              <p className="text-zinc-500">Check back later for new scripts</p>
+              <h3 className="text-xl font-semibold text-zinc-400 mb-2">{searchQuery ? 'No results found' : 'No scripts yet'}</h3>
+              <p className="text-zinc-500">{searchQuery ? 'Try a different search term' : 'Check back later for new scripts'}</p>
             </div>
           ) : (
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-              {scripts.map((script, index) => (
+              {filteredScripts.map((script, index) => (
                 <ScriptCard key={script.id} script={script} index={index} />
               ))}
             </div>
